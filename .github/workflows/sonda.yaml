@@ -1,0 +1,29 @@
+name: Sonda externa
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonda-externa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Conferir DNS, TLS e HTTP dos alvos públicos
+        run: |
+          test -s alvos.txt
+          status=0
+          while IFS= read -r url; do
+            if ! curl --fail --silent --show-error --max-time 10 --output /dev/null "$url"; then
+              echo "::error::$url indisponível"
+              status=1
+            fi
+          done < alvos.txt
+          exit "$status"
