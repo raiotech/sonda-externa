@@ -5,25 +5,48 @@ on:
     - cron: '17 11 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   sonda-externa:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Conferir DNS, TLS e HTTP dos alvos públicos
+      - name: Baixar e conferir DNS, TLS e HTTP dos alvos públicos
+        shell: bash
         run: |
-          test -s alvos.txt
+          set -euo pipefail
+          indice_url="https://art.raio.tech/alvos.txt"
+          alvos="$RUNNER_TEMP/alvos.txt"
+
+          if ! curl --fail --silent --show-error --max-time 15 --output "$alvos" "$indice_url"; then
+            echo "::error::Falha ao baixar o índice público $indice_url"
+            exit 1
+          fi
+
+          if [ ! -s "$alvos" ]; then
+            echo "::error::Índice público vazio em $indice_url"
+            exit 1
+          fi
+
+          padrao='^https://[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.art\.raio\.tech/$'
           status=0
-          while IFS= read -r url; do
+          total=0
+          while IFS= read -r url || [ -n "$url" ]; do
+            if ! [[ "$url" =~ $padrao ]]; then
+              echo "::error::Linha inválida no índice público $indice_url: $url"
+              exit 1
+            fi
+            total=$((total + 1))
             if ! curl --fail --silent --show-error --max-time 10 --output /dev/null "$url"; then
               echo "::error::$url indisponível"
               status=1
             fi
-          done < alvos.txt
+          done < "$alvos"
+
+          if [ "$total" -eq 0 ]; then
+            echo "::error::Nenhum alvo válido encontrado em $indice_url"
+            exit 1
+          fi
+
           exit "$status"
