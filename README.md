@@ -1,5 +1,5 @@
 # Sonda externa
 
-O GitHub Actions baixa diariamente às 08h17 de Brasília o índice público publicado em `https://art.raio.tech/alvos.txt` e verifica DNS, TLS e HTTP de cada endereço listado.
+O GitHub Actions confere diariamente às 08h17 de Brasília o DNS, o TLS e o HTTP de alvos fixos.
 
-Se o índice falhar, vier vazio ou contiver linhas fora do formato esperado, a execução falha com aviso. As falhas usam as notificações padrão do GitHub Actions para o responsável pela execução.
+Se um alvo falhar, a execução falha. As falhas usam as notificações padrão do GitHub Actions para o responsável pela execução.
