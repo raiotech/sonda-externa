@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   sonda-externa:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 3
     steps:
       - name: Conferir DNS, TLS e HTTP dos alvos fixos
